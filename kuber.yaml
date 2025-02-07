@@ -1,0 +1,123 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: eureka-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: eureka-service
+  template:
+    metadata:
+      labels:
+        app: eureka-service
+    spec:
+      containers:
+        - name: eureka-service
+          image: localhost:5000/eureka-service:latest # Replace with your Eureka image
+          ports:
+            - containerPort: 8761
+          env:
+            - name: EUREKA_SERVER_PORT
+              value: "8761"
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: eureka-service
+spec:
+  selector:
+    app: eureka-service
+  ports:
+    - protocol: TCP
+      port: 8761
+      targetPort: 8761
+    type: LoadBalancer
+
+---
+---
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: user-service
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: user-service
+  template:
+    metadata:
+      labels:
+        app: user-service
+    spec:
+      containers:
+        - name: user-service
+          image: localhost:5000/user-service:latest
+          ports:
+            - containerPort: 8080
+          env:
+            - name: EUREKA_SERVER_URL
+              value: http://eureka-service:8761/eureka/
+            - name: SPRING_DATASOURCE_URL
+              value: jdbc:mysql://192.168.49.1:3306/user_service?createDatabaseIfNotExist=true
+            - name: SPRING_DATASOURCE_USERNAME
+              value: root
+            - name: SPRING_DATASOURCE_PASSWORD
+              value: Password@123
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: user-service
+spec:
+  selector:
+    app: user-service
+  ports:
+    - protocol: TCP
+      port: 8080
+      targetPort: 8080
+---
+---
+
+
+---
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gateway-service
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: gateway-service
+  template:
+    metadata:
+      labels:
+        app: gateway-service
+    spec:
+      containers:
+        - name: gateway-service
+          image: localhost:5000/gateway-service:latest
+          ports:
+            - containerPort: 9000
+          env:
+            - name: EUREKA_SERVER_URL
+              value: http://eureka-service:8761/eureka/
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gateway-service
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-backend-protocol: http # Optional for AWS
+spec:
+  selector:
+    app: gateway-service
+  ports:
+    - protocol: TCP
+      port: 9000
+      targetPort: 9000
+  type: LoadBalancer
