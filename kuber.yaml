@@ -16,7 +16,7 @@ spec:
         "kubernetes.io/os": linux
       containers:
         - name: eureka-service
-          image: localhost:5000/eureka-service:latest # Replace with your Eureka image
+          image: gisca.azurecr.io/gisca/eureka-service # Replace with your Eureka image
           ports:
             - containerPort: 8761
           env:
@@ -38,8 +38,6 @@ spec:
   type: LoadBalancer
 
 ---
-
----
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -58,18 +56,19 @@ spec:
         "kubernetes.io/os": linux
       containers:
         - name: user-service
-          image: localhost:5000/user-service:latest
+          image: gisca.azurecr.io/gisca/user-service
           ports:
             - containerPort: 8080
           env:
             - name: EUREKA_SERVER_URL
               value: http://eureka-service:8761/eureka/
             - name: SPRING_DATASOURCE_URL
-              value: jdbc:mysql://192.168.49.1:3306/user_service?createDatabaseIfNotExist=true
+              value: jdbc:mysql://gisca-db.mysql.database.azure.com:3306/user_service?createDatabaseIfNotExist=true&serverTimezone=UTC
             - name: SPRING_DATASOURCE_USERNAME
-              value: root
+              value: 
             - name: SPRING_DATASOURCE_PASSWORD
-              value: Password@123
+              value: 
+
 ---
 apiVersion: v1
 kind: Service
@@ -82,11 +81,6 @@ spec:
     - protocol: TCP
       port: 8080
       targetPort: 8080
----
-
----
-
----
 
 ---
 apiVersion: apps/v1
@@ -107,12 +101,13 @@ spec:
         "kubernetes.io/os": linux
       containers:
         - name: gateway-service
-          image: localhost:5000/gateway-service:latest
+          image: gisca.azurecr.io/gisca/gateway-service
           ports:
             - containerPort: 9000
           env:
             - name: EUREKA_SERVER_URL
               value: http://eureka-service:8761/eureka/
+
 ---
 apiVersion: v1
 kind: Service
