@@ -1,0 +1,25 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: gisca-ingress
+  namespace: default
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+spec:
+  ingressClassName: webapprouting.kubernetes.azure.com
+  tls:
+  - hosts:
+    - api.gisca.savannasoft.com  
+    secretName: gisca-ssl-cert  # Kubernetes secret for SSL certificate
+  rules:
+  - host: api.gisca.savannasoft.com
+    http:
+      paths:
+      - backend:
+          service:
+            name: gateway-service
+            port:
+              number: 9000
+        path: /
+        pathType: Prefix
