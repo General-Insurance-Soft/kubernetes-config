@@ -67,6 +67,23 @@ spec:
               value: 
             - name: SPRING_DATASOURCE_PASSWORD
               value: 
+            - name: CELCOM_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: celcom-secrets
+                  key: api-key
+          
+            - name: CELCOM_PARTNER_ID
+              valueFrom:
+                secretKeyRef:
+                  name: celcom-secrets
+                  key: partner-id
+          
+            - name: CELCOM_SHORTCODE
+              valueFrom:
+                secretKeyRef:
+                  name: celcom-secrets
+                  key: shortcode
 
 ---
 apiVersion: v1
